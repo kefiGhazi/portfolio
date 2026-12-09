@@ -1,9 +1,9 @@
 // Typing effect
 const phrases = [
-  "Lead Développeur Fullstack",
-  "Expert PHP / Symfony",
-  "Architecte Docker & CI/CD",
-  "Tech Lead Agile",
+  "Tech Lead Symfony Freelance",
+  "Migration Symfony & legacy",
+  "CI/CD & qualité logicielle",
+  "Architecture DDD & API",
 ];
 let pi = 0, ci = 0, del = false;
 const typedEl = document.getElementById("hero-typed");
@@ -49,7 +49,8 @@ document
   .querySelectorAll(".fade-up, .tl-item, .edu-item")
   .forEach((el) => io.observe(el));
 
-// Formulaire de contact
+// Formulaire de contact (envoi réel via FormSubmit, sans backend)
+const FORM_ENDPOINT = "https://formsubmit.co/ajax/kefi.ghazi@gmail.com";
 const form = document.getElementById("contact-form");
 if (form) {
   const feedback = form.querySelector(".cf-feedback");
@@ -63,14 +64,37 @@ if (form) {
     }
     submitBtn.disabled = true;
     submitBtn.querySelector(".cf-btn-text").textContent = "Envoi en cours…";
-    // Simulation d'envoi (remplacer par un vrai appel API)
-    setTimeout(() => {
-      feedback.textContent = "✓ Message envoyé ! Je vous répondrai dans les plus brefs délais.";
-      feedback.className = "cf-feedback success";
-      form.reset();
-      submitBtn.disabled = false;
-      submitBtn.querySelector(".cf-btn-text").textContent = "Envoyer le message";
-    }, 1200);
+    const data = Object.fromEntries(new FormData(form).entries());
+    if (data._honey) return; // anti-spam
+    fetch(FORM_ENDPOINT, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        name: data.name,
+        email: data.email,
+        _subject: "[kefighazi.fr] " + data.subject,
+        _replyto: data.email,
+        message: data.message,
+        _template: "table",
+        _captcha: "false",
+      }),
+    })
+      .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
+      .then(({ ok, j }) => {
+        if (!ok || j.success === false || j.success === "false") throw new Error(j.message || "Erreur");
+        feedback.textContent = "✓ Message envoyé ! Je vous réponds sous 24 h.";
+        feedback.className = "cf-feedback success";
+        form.reset();
+      })
+      .catch(() => {
+        feedback.innerHTML =
+          "L'envoi a échoué. Écrivez-moi directement à <a href=\"mailto:kefi.ghazi@gmail.com\">kefi.ghazi@gmail.com</a>.";
+        feedback.className = "cf-feedback error";
+      })
+      .finally(() => {
+        submitBtn.disabled = false;
+        submitBtn.querySelector(".cf-btn-text").textContent = "Envoyer le message";
+      });
   });
 }
 

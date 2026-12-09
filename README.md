@@ -4,7 +4,7 @@ Personal portfolio of **Ghazi Kefi**, Lead Full Stack Developer, PHP/Symfony & V
 
 ## 🔗 Live Demo
 
-[ghazi-kefi.com](https://ghazi-kefi.com)
+[kefighazi.fr](https://kefighazi.fr)
 
 ## 🛠 Tech Stack
 
