@@ -66,7 +66,15 @@ if (form) {
     submitBtn.querySelector(".cf-btn-text").textContent = "Envoi en cours…";
     const data = Object.fromEntries(new FormData(form).entries());
     if (data._honey) return; // anti-spam
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 12000);
+    const mailto =
+      "mailto:kefi.ghazi@gmail.com?subject=" +
+      encodeURIComponent("[kefighazi.fr] " + data.subject) +
+      "&body=" +
+      encodeURIComponent(data.message + "\n\n— " + data.name + " (" + data.email + ")");
     fetch(FORM_ENDPOINT, {
+      signal: controller.signal,
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
@@ -87,11 +95,16 @@ if (form) {
         form.reset();
       })
       .catch(() => {
+        // Service indisponible : on bascule sur la messagerie du visiteur pour ne perdre aucun message
         feedback.innerHTML =
-          "L'envoi a échoué. Écrivez-moi directement à <a href=\"mailto:kefi.ghazi@gmail.com\">kefi.ghazi@gmail.com</a>.";
+          "Le service d'envoi ne répond pas. Votre messagerie va s'ouvrir avec le message pré-rempli. Sinon, écrivez-moi à <a href=\"" +
+          mailto +
+          "\">kefi.ghazi@gmail.com</a>.";
         feedback.className = "cf-feedback error";
+        window.location.href = mailto;
       })
       .finally(() => {
+        clearTimeout(timer);
         submitBtn.disabled = false;
         submitBtn.querySelector(".cf-btn-text").textContent = "Envoyer le message";
       });
