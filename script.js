@@ -49,8 +49,10 @@ document
   .querySelectorAll(".fade-up, .tl-item, .edu-item")
   .forEach((el) => io.observe(el));
 
-// Formulaire de contact (envoi réel via FormSubmit, sans backend)
-const FORM_ENDPOINT = "https://formsubmit.co/ajax/kefi.ghazi@gmail.com";
+// Formulaire de contact (envoi réel via Web3Forms, sans backend)
+// La clé d'accès Web3Forms n'est pas secrète : elle peut être publique.
+const FORM_ENDPOINT = "https://api.web3forms.com/submit";
+const WEB3FORMS_KEY = "0d61dd37-4f20-4475-bf18-39a0b46c3ba6";
 const form = document.getElementById("contact-form");
 if (form) {
   const feedback = form.querySelector(".cf-feedback");
@@ -78,13 +80,13 @@ if (form) {
       method: "POST",
       headers: { "Content-Type": "application/json", Accept: "application/json" },
       body: JSON.stringify({
+        access_key: WEB3FORMS_KEY,
+        subject: "[kefighazi.fr] " + data.subject,
+        from_name: "kefighazi.fr",
         name: data.name,
         email: data.email,
-        _subject: "[kefighazi.fr] " + data.subject,
-        _replyto: data.email,
+        replyto: data.email,
         message: data.message,
-        _template: "table",
-        _captcha: "false",
       }),
     })
       .then((r) => r.json().then((j) => ({ ok: r.ok, j })))
