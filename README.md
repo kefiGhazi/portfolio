@@ -23,7 +23,7 @@ portfolio/
 ├── script.js        # Interactions & animations
 ├── profile.jpg      # Profile picture
 ├── bg.jpg           # Hero background
-└── Ghazi cv.pdf     # Downloadable CV
+└── Ghazi-Kefi-CV-Tech-Lead-Symfony.pdf  # Downloadable CV
 ```
 
 ## ✨ Features
